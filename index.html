@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ko1var | Фотогалерея Новосибирска</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* --- ЦВЕТА И ПЕРЕМЕННЫЕ --- */
+        :root {
+            --bg-dark: #0a0a0a;
+            --bg-card: #161616;
+            --text-main: #e0e0e0;
+            --text-muted: #888;
+            --accent: #00bcd4; 
+            --font-main: 'Montserrat', sans-serif;
+            --transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+        }
+
+        /* --- ОБЩИЕ СТИЛИ --- */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: var(--font-main);
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* --- НАВИГАЦИЯ --- */
+        .main-nav {
+            position: fixed;
+            top: 0; width: 100%;
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 20px 50px;
+            background-color: rgba(10, 10, 10, 0.8);
+            backdrop-filter: blur(15px);
+            z-index: 1000;
+        }
+        .logo { font-size: 1.6rem; font-weight: 800; letter-spacing: 3px; }
+        .nav-links a {
+            color: var(--text-main); text-decoration: none;
+            margin-left: 30px; font-size: 0.85rem; text-transform: uppercase;
+            transition: var(--transition);
+        }
+        .nav-links a:hover { color: var(--accent); }
+
+        /* --- ГЛАВНЫЙ БЛОК (HERO) --- */
+        .hero {
+            height: 100vh; display: flex; justify-content: center; align-items: center;
+            text-align: center; background: radial-gradient(circle at center, #1a1a1a 0%, #0a0a0a 100%);
+        }
+        .hero h1 { font-size: clamp(2.5rem, 8vw, 4.5rem); font-weight: 800; margin-bottom: 20px; }
+        .hero .accent { color: var(--accent); }
+        .btn-scroll {
+            display: inline-block; color: var(--accent); text-decoration: none;
+            font-weight: 700; border: 2px solid var(--accent);
+            padding: 14px 35px; border-radius: 50px; text-transform: uppercase;
+        }
+
+        /* --- ОБО МНЕ --- */
+        .about-section { padding: 100px 50px; background-color: #0f0f0f; border-bottom: 1px solid #1a1a1a; }
+        .about-flex { max-width: 1200px; margin: 0 auto; display: flex; align-items: center; gap: 60px; }
+        .about-image img { width: 100%; max-width: 350px; border-radius: 20px; border: 1px solid #333; }
+        .about-stats { display: flex; gap: 40px; margin: 25px 0; padding: 15px 0; border-top: 1px solid #222; border-bottom: 1px solid #222; }
+        .stat-num { display: block; font-size: 1.8rem; font-weight: 800; color: var(--accent); }
+        .stat-desc { font-size: 0.7rem; text-transform: uppercase; color: #555; }
+
+        /* СОЦСЕТИ КНОПКИ */
+        .social-grid { display: flex; flex-direction: column; gap: 15px; margin-top: 20px; }
+        .social-btn { 
+            text-decoration: none; padding: 12px; border-radius: 8px; font-weight: 700; 
+            text-align: center; font-size: 0.8rem; transition: 0.3s;
+        }
+        .social-btn.tg { background: #0088cc; color: #fff; width: fit-content; min-width: 200px;}
+        .social-btn:hover { transform: translateY(-3px); filter: brightness(1.2); }
+
+        .mini-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+        .mini-links a { 
+            color: #888; text-decoration: none; font-size: 0.8rem; 
+            background: #1a1a1a; padding: 5px 10px; border-radius: 4px; border: 1px solid #333;
+        }
+        .mini-links a:hover { color: var(--accent); border-color: var(--accent); }
+
+        /* --- ГАЛЕРЕЯ --- */
+        .gallery-container { padding: 100px 50px; }
+        .gallery-grid { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); 
+            grid-auto-rows: 280px; 
+            gap: 25px; 
+            max-width: 1400px; 
+            margin: 0 auto;
+            justify-content: start; /* Не дает растягиваться на весь экран */
+        }
+        .gallery-item { position: relative; border-radius: 15px; overflow: hidden; background: var(--bg-card); cursor: pointer; height: 100%;}
+        .gallery-item img { width: 100%; height: 100%; object-fit: cover; transition: var(--transition); }
+        .item-overlay { 
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%; 
+            background: linear-gradient(to top, rgba(0,0,0,0.9) 0%, transparent 70%);
+            display: flex; align-items: flex-end; padding: 25px; opacity: 0; transition: var(--transition);
+        }
+        .gallery-item:hover .item-overlay { opacity: 1; }
+        .gallery-item:hover img { transform: scale(1.05); filter: blur(2px); }
+        .open-btn { background: var(--accent); border: none; padding: 8px 15px; border-radius: 4px; font-weight: 700; cursor: pointer; margin-top: 10px; }
+
+        /* --- МОДАЛЬНОЕ ОКНО --- */
+        .modal { 
+            display: none; position: fixed; z-index: 2000; top: 0; left: 0; width: 100%; height: 100%; 
+            background: rgba(0,0,0,0.95); backdrop-filter: blur(10px); padding: 40px 20px; 
+        }
+        .modal-content { max-width: 900px; margin: 0 auto; text-align: center; color: white; }
+        .modal-content img { max-width: 100%; max-height: 70vh; border-radius: 10px; }
+        .modal-info { text-align: left; background: #111; padding: 20px; border-radius: 10px; margin-top: 20px; border-left: 4px solid var(--accent); }
+        .close-modal { position: absolute; top: 20px; right: 30px; font-size: 40px; color: white; cursor: pointer; }
+
+        @media (max-width: 768px) {
+            .about-flex { flex-direction: column; text-align: center; }
+            .nav-links { display: none; }
+            .gallery-container, .about-section { padding: 50px 20px; }
+            .gallery-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="main-nav">
+        <div class="logo">KO1VAR</div>
+        <div class="nav-links">
+            <a href="#">Главная</a>
+            <a href="#about">Обо мне</a>
+            <a href="#gallery">Галерея</a>
+            <!-- Кнопки переключения разделов -->
+        </div>
+    </nav>
+
+    <header class="hero">
+        <div class="hero-content">
+            <h1>ТРАНСПОРТ И <span class="accent">ФОТОКАРТОЧКИ</span></h1>
+            <p>Новосибирск • Железная дорога • Фотографии</p><br>
+            <a href="#gallery" class="btn-scroll">Смотреть фотокарточки</a>
+        </div>
+    </header>
+
+    <section id="about" class="about-section">
+        <div class="about-flex">
+            <div class="about-image">
+                <img src="avatar.jpg" alt="ko1var">
+            </div>
+            <div class="about-text">
+                <h2>ОБ АВТОРЕ <span class="accent">KO1VAR</span></h2>
+                <p>Привет! Я начинающий фотограф из Новосибирска. Занимаюсь транспортной фотографией.</p>
+                
+                <div class="about-stats">
+                    <div class="stat-item"><span class="stat-num">NSK</span><span class="stat-desc">Регион 154</span></div>
+                    <div class="stat-item"><span class="stat-num">5+</span><span class="stat-desc">Галерей</span></div>
+                </div>
+
+                <div class="social-grid">
+                    <a href="https://t.me/rzd_nsk" target="_blank" class="social-btn tg">Telegram Канал</a>
+                </div>
+
+                <div class="transport-sites">
+                    <p style="font-size: 0.7rem; color: #444; margin-top: 15px; text-transform: uppercase;">Мои профили в базах:</p>
+                    <div class="mini-links">
+                        <a href="https://railgallery.ru/author/19597/" target="_blank">RailGallery</a>
+                        <a href="https://trainfoto.ru/author/5571/" target="_blank">TrainFoto</a>
+                        <a href="https://transphoto.org/author/47050/" target="_blank">TransPhoto</a>
+                        <a href="https://transportography.ru/author/822/" target="_blank">Transportography</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <main class="gallery-container" id="gallery">
+        <div class="gallery-grid">
+            <!-- ФОТО 1 -->
+            <div class="gallery-item" data-full="FOT01466-ARW_DxO_DeepPRIMEXD.jpg" data-title="2ТЭ10М-0714" data-loc="перегон Барнаул-Штабка" data-date="26 февраля 2026">
+                <img src="FOT01466-ARW_DxO_DeepPRIMEXD.jpg" alt="Превью">
+                <div class="item-overlay">
+                    <div class="item-details">
+                        <h3>2ТЭ10М-0714</h3>
+                        <button class="open-btn">Открыть</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ФОТО 2 -->
+            <div class="gallery-item" data-full="KO100231-ARW_DxO_DeepPRIMEXD.jpg" data-title="ЭП20-009" data-loc="Сочи, перегон Мацеста-Хоста" data-date="5 апреля 2026">
+                <img src="KO100231-ARW_DxO_DeepPRIMEXD.jpg" alt="Превью">
+                <div class="item-overlay">
+                    <div class="item-details">
+                        <h3>ЭП20-009</h3>
+                        <button class="open-btn">Открыть</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ФОТО 3 -->
+            <div class="gallery-item" data-full="KO100202-ARW_DxO_DeepPRIMEXD.jpg" data-title="2ЭС4К-128" data-loc="Сочи, перегон Мацеста-Хоста" data-date="5 апреля 2026">
+                <img src="KO100202-ARW_DxO_DeepPRIMEXD.jpg" alt="Превью">
+                <div class="item-overlay">
+                    <div class="item-details">
+                        <h3>2ЭС4К-128</h3>
+                        <button class="open-btn">Открыть</button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- ФОТО 4 -->
+            <div class="gallery-item" data-full="KO100347-ARW_DxO_DeepPRIMEXD.jpg" data-title="2ЭС4К-062 и ЭС1-017" data-loc="Сочи, ст. Сириус (Имеретинский курорт)" data-date="5 апреля 2026">
+                <img src="KO100347-ARW_DxO_DeepPRIMEXD.jpg" alt="Превью">
+                <div class="item-overlay">
+                    <div class="item-details">
+                        <h3>2ЭС4К-062 и ЭС1-017</h3>
+                        <button class="open-btn">Открыть</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ФОТО 5 -->
+            <div class="gallery-item" data-full="DSC00393-ARW_DxO_DeepPRIMEXD.jpg" data-title="ЭП2К-446" data-loc="Новосибирск, перегон Обская-Новосибирск-Западный" data-date="7 марта 2026">
+                <img src="DSC00393-ARW_DxO_DeepPRIMEXD.jpg" alt="Превью">
+                <div class="item-overlay">
+                    <div class="item-details">
+                        <h3>ЭП2К-446</h3>
+                        <button class="open-btn">Открыть</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ФОТО 6 (Копия для теста) -->
+            <div class="gallery-item" data-full="KO100367-ARW_DxO_DeepPRIMEXD.jpg" data-title="ЛИАЗ 5292.67" data-loc="Сочи, остановка ЖД вокзал" data-date="6 апреля 2026">
+                <img src="KO100367-ARW_DxO_DeepPRIMEXD.jpg" alt="Превью">
+                <div class="item-overlay">
+                    <div class="item-details">
+                        <h3>ЛИАЗ 5292.67</h3>
+                        <button class="open-btn">Открыть</button>
+                    </div>
+                </div>
+            </div>
+
+        </div> <!-- КОНЕЦ СЕТКИ (теперь всё внутри) -->
+    </main>
+
+    <div id="photoModal" class="modal">
+        <span class="close-modal">&times;</span>
+        <div class="modal-content">
+            <img id="fullPhoto" src="">
+            <div class="modal-info">
+                <h2 id="modalTitle">Название</h2>
+                <p><b>Место:</b> <span id="modalLoc"></span></p>
+                <p><b>Дата:</b> <span id="modalDate"></span></p>
+                <p><b>Автор:</b> ko1var</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const modal = document.getElementById("photoModal");
+        const fullImg = document.getElementById("fullPhoto");
+        const closeBtn = document.querySelector(".close-modal");
+
+        document.querySelectorAll('.gallery-item').forEach(item => {
+            item.querySelector('.open-btn').addEventListener('click', () => {
+                modal.style.display = "block";
+                fullImg.src = item.getAttribute('data-full');
+                document.getElementById("modalTitle").innerText = item.getAttribute('data-title');
+                document.getElementById("modalLoc").innerText = item.getAttribute('data-loc');
+                document.getElementById("modalDate").innerText = item.getAttribute('data-date');
+                document.body.style.overflow = "hidden";
+            });
+        });
+
+        closeBtn.onclick = () => { modal.style.display = "none"; document.body.style.overflow = "auto"; }
+        window.onclick = (e) => { if (e.target == modal) { modal.style.display = "none"; document.body.style.overflow = "auto"; } }
+    </script>
+</body>
+</html>
